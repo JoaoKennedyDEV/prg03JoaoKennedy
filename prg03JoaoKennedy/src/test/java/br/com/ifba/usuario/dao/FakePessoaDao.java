@@ -8,6 +8,7 @@ import br.com.ifba.usuario.entity.Pessoa;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 /**
  *
  * @author kennedy
@@ -28,16 +29,13 @@ public class FakePessoaDao implements PessoaIDao {
     }
 
     @Override
-    public Pessoa update(Pessoa p) { return p; }
-
-    @Override
     public void delete(Pessoa p) { lista.remove(p); }
 
     @Override
-    public Pessoa findById(Long id) {
+    public Optional<Pessoa> findById(Long id) {
         return lista.stream()
                 .filter(p -> Objects.equals(p.getId(), id))
-                .findFirst().orElse(null);
+                .findFirst();
     }
 
     @Override

@@ -56,7 +56,7 @@ public class UsuarioService implements UsuarioIService {
         if (Validar.contemPalavraProibida(usuario.getLogin())) {
             throw new NegocioException("Login contém palavra não permitida");
         }
-        if (dao.existePorLogin(usuario.getLogin())) {
+        if (dao.existsByLogin(usuario.getLogin())) {
             throw new NegocioException("Login já existe");
         }
         if (pessoaDao.findByCpf(pessoa.getCpf()) != null) {
@@ -86,7 +86,7 @@ public class UsuarioService implements UsuarioIService {
             throw new NegocioException("Senha: mínimo de 8 caracteres");
         }
 
-        return dao.update(usuario);
+        return dao.save(usuario);
     }
     
     @Override
@@ -96,7 +96,7 @@ public class UsuarioService implements UsuarioIService {
 
     @Override
     public Usuario findById(Long id) {
-        return dao.findById(id);
+        return dao.findById(id).orElse(null);
     }
 
     @Override

@@ -9,6 +9,7 @@ import br.com.ifba.usuario.exception.UsuarioNaoEncontradoException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 /**
  *
  * @author kennedy
@@ -28,20 +29,15 @@ public class FakeUsuarioDao implements UsuarioIDao {
     }
 
     @Override
-    public Usuario update(Usuario u) {
-        return u;
-    }
-
-    @Override
     public void delete(Usuario u) {
         lista.remove(u);
     }
 
     @Override
-    public Usuario findById(Long id) {
+    public Optional<Usuario> findById(Long id) {
         return lista.stream()
                 .filter(u -> Objects.equals(u.getId(), id))
-                .findFirst().orElse(null);
+                .findFirst();
     }
 
     @Override
@@ -59,7 +55,7 @@ public class FakeUsuarioDao implements UsuarioIDao {
     }
 
     @Override
-    public boolean existePorLogin(String login) {
+    public boolean existsByLogin(String login) {
         return lista.stream().anyMatch(u -> u.getLogin().equals(login));
     }
 

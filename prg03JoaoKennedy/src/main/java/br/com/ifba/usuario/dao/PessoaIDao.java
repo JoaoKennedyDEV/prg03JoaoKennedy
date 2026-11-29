@@ -6,6 +6,7 @@ package br.com.ifba.usuario.dao;
 
 import br.com.ifba.usuario.entity.Pessoa;
 import java.util.List;
+import java.util.Optional;
 
 /**
  *
@@ -15,8 +16,7 @@ public interface PessoaIDao {
     Pessoa findByCpf(String cpf);
     Pessoa save (Pessoa usuario);
     void delete (Pessoa usuario);
-    Pessoa update (Pessoa usuario);
-    Pessoa findById(Long id);
+    Optional<Pessoa> findById(Long id);
     List<Pessoa> findAll();
    
 }
