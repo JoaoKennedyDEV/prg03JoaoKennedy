@@ -4,13 +4,19 @@
  */
 package br.com.ifba.usuario.dao;
 
-import br.com.ifba.infrastructure.dao.GenericIDao;
 import br.com.ifba.usuario.entity.Pessoa;
+import java.util.List;
+import java.util.Optional;
 
 /**
  *
  * @author kennedy
  */
-public interface PessoaIDao extends GenericIDao<Pessoa> {
+public interface PessoaIDao {
     Pessoa findByCpf(String cpf);
+    Pessoa save (Pessoa usuario);
+    void delete (Pessoa usuario);
+    Optional<Pessoa> findById(Long id);
+    List<Pessoa> findAll();
+   
 }
