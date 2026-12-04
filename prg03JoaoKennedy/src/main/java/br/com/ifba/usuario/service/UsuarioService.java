@@ -15,21 +15,26 @@ import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.validar.Validar;
 import java.util.List;
 import br.com.ifba.infrastructure.exception.NegocioException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class UsuarioService implements UsuarioIService {
 
     private final UsuarioIDao dao;
     private final PessoaIDao pessoaDao;
 
-    public UsuarioService(UsuarioIDao dao, PessoaIDao pessoaDao) {
+    /*public UsuarioService(UsuarioIDao dao, PessoaIDao pessoaDao) {
         this.dao = dao;
         this.pessoaDao = pessoaDao;
-    }
+    }*/
 
     @Override
     public Usuario save(Usuario usuario) {
+        log.info("Salvando usuário: {}", usuario.getLogin());  
         if (usuario == null || usuario.getPessoa() == null) {
             throw new NegocioException("Dados do usuário não informados");
         }
@@ -50,6 +55,7 @@ public class UsuarioService implements UsuarioIService {
         if (!Validar.loginValido(usuario.getLogin())) {
             throw new NegocioException("Login incorreto: mínimo de 5 caracteres");
         }
+        log.debug("Senha forte: {}", Validar.senhaForte(usuario.getSenha()));
         if (!Validar.senhaForte(usuario.getSenha())) {
             throw new NegocioException("Senha: mínimo de 8 caracteres");
         }
@@ -57,12 +63,13 @@ public class UsuarioService implements UsuarioIService {
             throw new NegocioException("Login contém palavra não permitida");
         }
         if (dao.existsByLogin(usuario.getLogin())) {
+            log.warn("Tentativa de cadastro com login existente: {}", usuario.getLogin());
             throw new NegocioException("Login já existe");
         }
         if (pessoaDao.findByCpf(pessoa.getCpf()) != null) {
             throw new NegocioException("CPF já cadastrado");
         }
-
+        log.info("Usuário cadastrado: {}", usuario.getLogin());  
         return dao.save(usuario);   // só chega aqui se passou em tudo
     }
 
@@ -111,6 +118,5 @@ public class UsuarioService implements UsuarioIService {
 
     @Override
     public List<Usuario> findByNome(String nome) {
-        return dao.findByNome(nome);
-    }
+        return dao.findByPessoaNomeContainingIgnoreCase(nome);    }
 }

@@ -4,10 +4,13 @@
  */
 package br.com.ifba.usuario.entity;
 
+import lombok.extern.slf4j.Slf4j;
+
 /**
  *
  * @author kennedy
  */
+@Slf4j
 public class UsuarioAdmin extends Usuario{
     public UsuarioAdmin(Pessoa pessoa, String login, String senha) {
         super(pessoa, login, senha);
@@ -19,7 +22,7 @@ public class UsuarioAdmin extends Usuario{
     }
 
     public void gerenciarUsuarios() {
-        System.out.println("Acesso liberado ao painel de gerenciamento de usuários.");
+        log.info("Acesso liberado ao painel de gerenciamento de usuários.");
     }
     
     @Override

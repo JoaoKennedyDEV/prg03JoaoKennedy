@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.springframework.test.util.ReflectionTestUtils;
 /**
  *
  * @author kennedy
@@ -22,7 +23,7 @@ public class FakePessoaDao implements PessoaIDao {
     @Override
     public Pessoa save(Pessoa p) {
         if (p.getId() == null) {
-            p.setId(proximoId++);
+            ReflectionTestUtils.setField(p, "id", proximoId++); 
         }
         lista.add(p);
         return p;

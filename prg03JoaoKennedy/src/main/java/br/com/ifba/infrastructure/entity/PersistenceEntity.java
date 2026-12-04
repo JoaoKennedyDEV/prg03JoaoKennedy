@@ -5,6 +5,7 @@
 package br.com.ifba.infrastructure.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
 
 /**
  *
@@ -14,8 +15,7 @@ import jakarta.persistence.*;
 public class PersistenceEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Getter
     private Long id;
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
 }

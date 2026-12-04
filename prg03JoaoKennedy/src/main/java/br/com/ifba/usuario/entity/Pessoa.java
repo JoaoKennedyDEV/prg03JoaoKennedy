@@ -7,75 +7,46 @@ package br.com.ifba.usuario.entity;
 import br.com.ifba.infrastructure.entity.PersistenceEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import lombok.*;
+import lombok.NoArgsConstructor;
 /**
  *
  * @author kennedy
  */
+
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @Entity
 public class Pessoa extends PersistenceEntity{
     
+    @Getter
+    @Setter
     private String nome;
+    @Getter
+    @Setter
     @Column(unique = true)
+    @EqualsAndHashCode.Include
     private String cpf;
+    @Getter
+    @Setter
     private String genero;
+    @Getter
+    @Setter
+    @Column(name = "datanascimento")
     private String dataNascimento;
+    @Getter
+    @Setter
     private String telefone;
+    @Getter
+    @Setter
     private String email;
     
-    public Pessoa(){
-    }
     
     public Pessoa(String nome, String cpf) {
         this.nome = nome;
         this.cpf = cpf;
     }
     
-    
-    public String getNome() {
-        return nome;
-    }
-
-    public void setNome(String nome) {
-        this.nome = nome;
-    }
-
-    public String getCpf() {
-        return cpf;
-    }
-
-    public void setCpf(String cpf) {
-        this.cpf = cpf;
-    }
-
-    public String getGenero() {
-        return genero;
-    }
-
-    public void setGenero(String genero) {
-        this.genero = genero;
-    }
-
-    public String getDataNascimento() {
-        return dataNascimento;
-    }
-
-    public void setDataNascimento(String dataNascimento) {
-        this.dataNascimento = dataNascimento;
-    }
-
-    public String getTelefone() {
-        return telefone;
-    }
-
-    public void setTelefone(String telefone) {
-        this.telefone = telefone;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
 }
