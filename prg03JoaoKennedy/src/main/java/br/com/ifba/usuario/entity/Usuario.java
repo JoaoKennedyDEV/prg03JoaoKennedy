@@ -16,28 +16,40 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import lombok.*;
 
+
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString(exclude = "senha")
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @Entity
 @Table(name = "usuarios")
 public class Usuario extends PersistenceEntity implements Autenticavel{
+    @Getter
+    @Setter
     @OneToOne(cascade = CascadeType.ALL)
     private Pessoa pessoa;
     @Transient
-    private List<Perfil> perfis;
+    private List<Perfil> perfis = new ArrayList<>();
+    @Getter
+    @Setter
     @Transient
-    private Perfil perfilAtivo; 
+    private Perfil perfilAtivo;
+    @Getter
+    @Setter
     @Enumerated(EnumType.STRING)
     private Status status;
+    @Getter
+    @Setter
     @Column(unique = true, nullable = false)
+     @EqualsAndHashCode.Include   
     private String login;
+    @Getter
+    @Setter
     private String senha;
 
-    
-    
-    public Usuario(){
-        this.perfis = new ArrayList<>();
-    }
-    
+
     public Usuario(Pessoa pessoa,String login,String senha){
         this.pessoa = pessoa;
         this.login = login;
@@ -58,54 +70,10 @@ public class Usuario extends PersistenceEntity implements Autenticavel{
         }
     }
     
-    // login é a chave de acesso do sistema e é único por usuario
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Usuario outro = (Usuario) o;
-        return Objects.equals(login, outro.login);
-    }
-    
-    public Pessoa getPessoa() {
-        return pessoa; 
-    }
-    
-    public void setPessoa(Pessoa pessoa) { 
-        this.pessoa = pessoa; 
-    }
-
-    public String getLogin() {
-        return login;
-    }
-
-    public void setLogin(String login) {
-        this.login = login;
-    }
-
-    public String getSenha() {
-        return senha;
-    }
-
-    public void setSenha(String senha) {
-        this.senha = senha;
-    }
-    
-    public Status getStatus() { 
-        return status; 
-    }
-    
-    public void setStatus(Status status) {
-        this.status = status; 
-    }
-    
     public List<Perfil> getPerfis() {
         return Collections.unmodifiableList(perfis);
     }
     
-    public Perfil getPerfilAtivo() { 
-        return perfilAtivo; 
-    }
     
     public String getNivelAcesso() {
         return "PADRAO";
@@ -126,10 +94,4 @@ public class Usuario extends PersistenceEntity implements Autenticavel{
     protected String mensagemDeBoasVindas(String login) {
         return "Bem-vindo, " + login;
     }
-    
-    @Override
-    public int hashCode() {
-        return Objects.hash(login);
-    }
-    
 }

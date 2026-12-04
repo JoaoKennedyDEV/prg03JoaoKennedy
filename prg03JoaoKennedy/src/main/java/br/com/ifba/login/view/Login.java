@@ -15,13 +15,16 @@ import br.com.ifba.usuario.entity.UsuarioBasico;
 import br.com.ifba.infrastructure.exception.ErroDePersistenciaException;
 import br.com.ifba.usuario.interfaces.Autenticavel;
 import br.com.ifba.usuario.controller.UsuarioIController;
+import br.com.ifba.usuario.entity.Perfil;
 import br.com.ifba.usuario.util.ProcessoDeAcesso;
 import br.com.ifba.usuario.validar.Validar;
 import javax.swing.JOptionPane;
 import java.util.Arrays;
 import br.com.ifba.usuario.exception.UsuarioNaoEncontradoException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 public class Login extends javax.swing.JFrame {
     
@@ -39,8 +42,8 @@ public class Login extends javax.swing.JFrame {
         Autenticavel comum = new UsuarioBasico(p1, "kennedySants", "senhaBasica");
         Autenticavel admin = new UsuarioAdmin(p2, "kennedyAdmin", "senhadeadmin");
 
-        System.out.println(ProcessoDeAcesso.processar(comum, "kennedySants", "senhaBasica"));
-        System.out.println(ProcessoDeAcesso.processar(admin, "kennedyAdmin", "senhadeadmin"));
+        log.info("Autenticação (básico): {}", ProcessoDeAcesso.processar(comum, "kennedySants", "senhaBasica"));
+        log.info("Autenticação (admin): {}", ProcessoDeAcesso.processar(admin, "kennedyAdmin", "senhadeadmin"));
     }
 
     /**

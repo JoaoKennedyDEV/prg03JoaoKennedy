@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import org.springframework.test.util.ReflectionTestUtils;
 /**
  *
  * @author kennedy
@@ -22,7 +23,7 @@ public class FakeUsuarioDao implements UsuarioIDao {
     @Override
     public Usuario save(Usuario u) {
         if (u.getId() == null) {
-            u.setId(proximoId++);
+            ReflectionTestUtils.setField(u, "id", proximoId++); 
         }
         lista.add(u);
         return u;
@@ -60,7 +61,7 @@ public class FakeUsuarioDao implements UsuarioIDao {
     }
 
     @Override
-    public List<Usuario> findByNome(String nome) {
+    public List<Usuario> findByPessoaNomeContainingIgnoreCase(String nome) {
         List<Usuario> r = new ArrayList<>();
         for (Usuario u : lista) {
             if (u.getPessoa().getNome().toLowerCase().contains(nome.toLowerCase())) {

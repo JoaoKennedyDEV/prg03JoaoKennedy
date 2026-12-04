@@ -5,10 +5,12 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import br.com.ifba.login.view.Login;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
+@Slf4j
 @SpringBootApplication
 public class ProjetoApplication {
     
@@ -33,7 +35,7 @@ public class ProjetoApplication {
                 }
             }
         } catch (ReflectiveOperationException | UnsupportedLookAndFeelException e) {
-            e.printStackTrace();
+            log.error("Não foi possível ativar o Nimbus", e);
         }
     }
 }

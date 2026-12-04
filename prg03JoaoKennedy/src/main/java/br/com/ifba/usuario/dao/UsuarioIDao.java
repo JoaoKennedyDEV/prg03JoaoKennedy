@@ -19,5 +19,5 @@ public interface UsuarioIDao{
     Usuario findByLogin(String login);
     List<Usuario> findAll();
     boolean existsByLogin(String login);
-    List<Usuario> findByNome(String nome);
+    List<Usuario> findByPessoaNomeContainingIgnoreCase(String nome);
 }
