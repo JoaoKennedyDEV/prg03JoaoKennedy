@@ -133,6 +133,11 @@ public class Login extends javax.swing.JFrame {
         try {
             Usuario usuario = controller.findByLogin(loginDigitado); 
             String resultado = usuario.autenticar(loginDigitado, senhaDigitada);
+            if ("Acesso negado".equals(resultado)) {
+                log.warn("Falha de autenticação para o login: {}", loginDigitado);
+                JOptionPane.showMessageDialog(null, "Acesso Negado", " Erro no Login!", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
             JOptionPane.showMessageDialog(null, resultado);
             this.dispose();
             new UsuarioListar(controller).setVisible(true); 
