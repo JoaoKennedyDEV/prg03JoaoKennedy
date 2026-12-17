@@ -32,6 +32,8 @@ public class UsuarioListar extends javax.swing.JFrame {
     public UsuarioListar(UsuarioIController controller) {
         this.controller = controller;
         initComponents();
+        // fechar esta tela nao pode encerrar o sistema (ela abre a partir do menu)
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         recarregar();
     }
     
@@ -133,7 +135,7 @@ public class UsuarioListar extends javax.swing.JFrame {
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
         // TODO add your handling code here:
-        new UsuarioCadastrar(controller, this);
+        new UsuarioCadastrar(controller, this).setVisible(true);
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void tableMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableMouseClicked
@@ -158,7 +160,11 @@ public class UsuarioListar extends javax.swing.JFrame {
                 }
             }
         } else if (coluna == 4) { // EDITAR
-            new UsuarioEditar(controller, selecionado, this).setVisible(true); 
+            try {
+                new UsuarioEditar(controller, selecionado, this).setVisible(true);
+            } catch (ErroDePersistenciaException e) {
+                JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            }
         }
     }//GEN-LAST:event_tableMouseClicked
 

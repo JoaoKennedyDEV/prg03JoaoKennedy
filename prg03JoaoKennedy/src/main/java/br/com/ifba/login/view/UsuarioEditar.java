@@ -32,7 +32,10 @@ public class UsuarioEditar extends javax.swing.JFrame {
     public UsuarioEditar(UsuarioIController controller, Usuario usuario, UsuarioListar telaListar) {
         initComponents();
         this.controller = controller;
-        this.usuario = usuario;
+        // Trabalha numa COPIA recem-lida do banco: se a validacao falhar, o objeto
+        // exibido na tabela da listagem continua intacto.
+        Usuario copia = controller.findById(usuario.getId());
+        this.usuario = (copia != null) ? copia : usuario;
         this.telaListar = telaListar;
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
@@ -200,8 +203,9 @@ public class UsuarioEditar extends javax.swing.JFrame {
    
         String senha = new String(passSenhaCad.getPassword());
         String confirmacaoSenha = new String(passSenhaCadConfi.getPassword());
-
-        if(!senha.isEmpty() && !Validar.senhasIguais(senha, confirmacaoSenha)){
+        
+        boolean mexeuNaSenha = !senha.isEmpty() || !confirmacaoSenha.isEmpty();
+        if (mexeuNaSenha && !Validar.senhasIguais(senha, confirmacaoSenha)) {
             JOptionPane.showMessageDialog(null,"As Senhas não coincidem!","Senha Incorreta!",JOptionPane.ERROR_MESSAGE);
             return;
         }

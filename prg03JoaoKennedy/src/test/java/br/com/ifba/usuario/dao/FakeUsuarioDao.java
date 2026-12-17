@@ -5,7 +5,6 @@
 package br.com.ifba.usuario.dao;
 
 import br.com.ifba.usuario.entity.Usuario;
-import br.com.ifba.usuario.exception.UsuarioNaoEncontradoException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -52,7 +51,7 @@ public class FakeUsuarioDao implements UsuarioIDao {
         return lista.stream()
                 .filter(u -> u.getLogin().equals(login))
                 .findFirst()
-                .orElseThrow(() -> new UsuarioNaoEncontradoException(login));
+                .orElse(null);   // igual ao repositório real: null se não achar
     }
 
     @Override

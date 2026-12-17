@@ -30,11 +30,13 @@ public class Usuario extends PersistenceEntity implements Autenticavel{
     @Setter
     @OneToOne(cascade = CascadeType.ALL)
     private Pessoa pessoa;
-    @Transient
+    @ManyToMany
+    @JoinTable(name = "usuarios_perfis",joinColumns = @JoinColumn(name = "usuario_id"),inverseJoinColumns = @JoinColumn(name = "perfil_id"))
     private List<Perfil> perfis = new ArrayList<>();
     @Getter
     @Setter
-    @Transient
+    @ManyToOne
+    @JoinColumn(name = "perfil_ativo_id")
     private Perfil perfilAtivo;
     @Getter
     @Setter
@@ -43,7 +45,7 @@ public class Usuario extends PersistenceEntity implements Autenticavel{
     @Getter
     @Setter
     @Column(unique = true, nullable = false)
-     @EqualsAndHashCode.Include   
+    @EqualsAndHashCode.Include   
     private String login;
     @Getter
     @Setter

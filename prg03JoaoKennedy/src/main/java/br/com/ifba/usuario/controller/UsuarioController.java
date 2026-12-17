@@ -19,9 +19,6 @@ public class UsuarioController implements UsuarioIController {
 
     private final UsuarioIService service;
 
-    /*public UsuarioController(UsuarioIService service) {
-        this.service = service;
-    }*/
 
     @Override
     public Usuario save(Usuario usuario) { 

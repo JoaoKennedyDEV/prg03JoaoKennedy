@@ -15,6 +15,7 @@ import br.com.ifba.usuario.entity.UsuarioBasico;
 import br.com.ifba.infrastructure.exception.ErroDePersistenciaException;
 import br.com.ifba.usuario.interfaces.Autenticavel;
 import br.com.ifba.usuario.controller.UsuarioIController;
+import br.com.ifba.produto.controller.ProdutoIController;
 import br.com.ifba.usuario.entity.Perfil;
 import br.com.ifba.usuario.util.ProcessoDeAcesso;
 import br.com.ifba.usuario.validar.Validar;
@@ -23,6 +24,7 @@ import java.util.Arrays;
 import br.com.ifba.usuario.exception.UsuarioNaoEncontradoException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import br.com.ifba.venda.controller.VendaIController; 
 
 @Slf4j
 @Component
@@ -30,11 +32,15 @@ public class Login extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Login.class.getName());
     private final UsuarioIController controller;
+    private final ProdutoIController produtoController;
+    private final VendaIController vendaController;  
     /**
      * Creates new form Login
      */
-    public Login(UsuarioIController controller) {
+    public Login(UsuarioIController controller, ProdutoIController produtoController, VendaIController vendaController) {
         this.controller = controller;
+        this.produtoController = produtoController;
+        this.vendaController = vendaController;
         initComponents();
         Pessoa p1 = new Pessoa("Kennedy Santos", "00400300201");
         Pessoa p2 = new Pessoa("joao kennedy", "00100200304");
@@ -129,7 +135,7 @@ public class Login extends javax.swing.JFrame {
     private void btnEnterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEnterActionPerformed
 
         String loginDigitado = txtLogin.getText();
-        String senhaDigitada = txtPassword.getText();
+        String senhaDigitada = new String(txtPassword.getPassword());
         try {
             Usuario usuario = controller.findByLogin(loginDigitado); 
             String resultado = usuario.autenticar(loginDigitado, senhaDigitada);
@@ -140,7 +146,7 @@ public class Login extends javax.swing.JFrame {
             }
             JOptionPane.showMessageDialog(null, resultado);
             this.dispose();
-            new UsuarioListar(controller).setVisible(true); 
+            new TelaPrincipal(this, controller, produtoController, vendaController, usuario).setVisible(true);
         } catch (UsuarioNaoEncontradoException e) {
             // mensagem generica não revela se o login existe preservando a privacidade dos dados
             JOptionPane.showMessageDialog(null, "Acesso Negado", " Erro no Login!", JOptionPane.ERROR_MESSAGE);
@@ -156,9 +162,15 @@ public class Login extends javax.swing.JFrame {
 
     private void linkRegisterMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_linkRegisterMouseClicked
         // fecha a tela de login e abre a tela de cadastro, devolve o usuario a tela de login ao terminar
-        this.dispose();
-        new UsuarioCadastrar(controller).setVisible(true); 
+        this.setVisible(false);
+        new UsuarioCadastrar(controller, null, this).setVisible(true);
     }//GEN-LAST:event_linkRegisterMouseClicked
+
+    // Chamado quando outra tela devolve o controle ao Login
+    public void limparCampos() {
+        txtLogin.setText("");
+        txtPassword.setText("");
+    }
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
