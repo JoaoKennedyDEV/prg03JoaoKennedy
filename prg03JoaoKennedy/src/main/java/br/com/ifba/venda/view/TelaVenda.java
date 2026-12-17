@@ -1,0 +1,348 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package br.com.ifba.venda.view;
+
+import br.com.ifba.infrastructure.exception.ErroDePersistenciaException;
+import br.com.ifba.infrastructure.exception.NegocioException;
+import br.com.ifba.produto.util.Moeda;
+import br.com.ifba.usuario.entity.Usuario;
+import br.com.ifba.venda.controller.VendaIController;
+import br.com.ifba.venda.entity.FormaPagamento;
+import br.com.ifba.venda.entity.ItemVenda;
+import br.com.ifba.venda.entity.Venda;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
+/**
+ *
+ * @author kennedy
+ */
+public class TelaVenda extends javax.swing.JFrame {
+    
+    private final VendaIController controller;
+    private final Usuario operador;
+    private Venda venda;
+    private List<FormaPagamento> formas = new ArrayList<>();
+    /**
+     * Creates new form TelaVenda
+     */
+    public TelaVenda(VendaIController controller, Usuario operador) {
+        this.controller = controller;
+        this.operador = operador;
+        initComponents();
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
+        lblOperador.setText("Operador: " + operador.getPessoa().getNome());
+        carregarFormas();
+        iniciarNovaVenda();
+    }
+    
+    private void carregarFormas() {
+        try {
+            formas = controller.findAllFormasPagamento();
+        } catch (ErroDePersistenciaException e) {
+            formas = new ArrayList<>();
+            mostrarErro("Erro", e.getMessage());
+        }
+        String[] nomes = new String[formas.size()];
+        for (int i = 0; i < formas.size(); i++) {
+            nomes[i] = formas.get(i).getNome();
+        }
+        selectForma.setModel(new javax.swing.DefaultComboBoxModel<>(nomes));
+    }
+
+    private void iniciarNovaVenda() {
+        venda = controller.iniciarVenda(operador);
+        txtCodigo.setText("");
+        txtQuantidade.setText("1");
+        txtValorPago.setText("");
+        atualizarTela();
+        txtCodigo.requestFocus();
+    }
+
+    private FormaPagamento formaSelecionada() {
+        int indice = selectForma.getSelectedIndex();
+        return (indice < 0) ? null : formas.get(indice);
+    }
+
+    private void atualizarTela() {
+        DefaultTableModel model = (DefaultTableModel) table.getModel();
+        model.setRowCount(0);
+        for (ItemVenda item : venda.getItens()) {
+            model.addRow(new Object[]{item.getProduto().getCodigo(), item.getProduto().getNome(),
+                item.getQuantidade(), Moeda.formatar(item.getPrecoUnitario()),
+                Moeda.formatar(item.getSubtotal()), "Remover"});
+        }
+        lblValorTotal.setText(Moeda.formatar(venda.calcularTotal()));
+        atualizarPagamento();
+    }
+
+    private void atualizarPagamento() {
+        if (venda == null) {
+            return;
+        }
+        FormaPagamento forma = formaSelecionada();
+        BigDecimal total = venda.calcularTotal();
+        if (forma != null && !forma.isAceitaTroco()) {
+            txtValorPago.setEnabled(false);
+            txtValorPago.setText(total.toPlainString().replace('.', ','));
+            lblValorTroco.setText(Moeda.formatar(BigDecimal.ZERO));
+            return;
+        }
+        txtValorPago.setEnabled(true);
+        BigDecimal pago = Moeda.converter(txtValorPago.getText());
+        if (pago != null && pago.compareTo(total) >= 0) {
+            lblValorTroco.setText(Moeda.formatar(pago.subtract(total)));
+        } else {
+            lblValorTroco.setText(Moeda.formatar(BigDecimal.ZERO));
+        }
+    }
+
+    private void adicionarProduto() {
+        int quantidade;
+        try {
+            quantidade = Integer.parseInt(txtQuantidade.getText().trim());
+        } catch (NumberFormatException e) {
+            mostrarErro("Dados inválidos", "Digite uma quantidade válida (número inteiro)");
+            return;
+        }
+        try {
+            controller.adicionarProduto(venda, txtCodigo.getText(), quantidade);
+            txtCodigo.setText("");
+            txtQuantidade.setText("1");
+            atualizarTela();
+            txtCodigo.requestFocus();
+        } catch (NegocioException e) {
+            mostrarErro("Não foi possível adicionar", e.getMessage());
+        } catch (ErroDePersistenciaException e) {
+            mostrarErro("Erro", e.getMessage());
+        }
+    }
+
+    private void mostrarErro(String titulo, String mensagem) {
+        JOptionPane.showMessageDialog(this, mensagem, titulo, JOptionPane.ERROR_MESSAGE);
+    }
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        lblTitulo = new javax.swing.JLabel();
+        lblOperador = new javax.swing.JLabel();
+        lblCodigo = new javax.swing.JLabel();
+        txtCodigo = new javax.swing.JTextField();
+        lblQuantidade = new javax.swing.JLabel();
+        txtQuantidade = new javax.swing.JTextField();
+        btnAdicionar = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        table = new javax.swing.JTable();
+        lblTotal = new javax.swing.JLabel();
+        lblValorTotal = new javax.swing.JLabel();
+        lblValorPago = new javax.swing.JLabel();
+        selectForma = new javax.swing.JComboBox<>();
+        lblForma = new javax.swing.JLabel();
+        txtValorPago = new javax.swing.JTextField();
+        lblTroco = new javax.swing.JLabel();
+        lblValorTroco = new javax.swing.JLabel();
+        btnCancelar = new javax.swing.JButton();
+        btnFinalizar = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Venda");
+        getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        lblTitulo.setFont(new java.awt.Font("Segoe UI", 3, 18)); // NOI18N
+        lblTitulo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblTitulo.setText("Nova Venda");
+        getContentPane().add(lblTitulo, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 20, 620, -1));
+
+        lblOperador.setText("Operador:");
+        getContentPane().add(lblOperador, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 50, -1, -1));
+
+        lblCodigo.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblCodigo.setText("Codigo do produto:");
+        getContentPane().add(lblCodigo, new org.netbeans.lib.awtextra.AbsoluteConstraints(20, 76, -1, 20));
+
+        txtCodigo.addActionListener(this::txtCodigoActionPerformed);
+        getContentPane().add(txtCodigo, new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 70, 110, -1));
+
+        lblQuantidade.setText("Quantidade:");
+        getContentPane().add(lblQuantidade, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 70, -1, 30));
+
+        txtQuantidade.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+        txtQuantidade.addActionListener(this::txtQuantidadeActionPerformed);
+        getContentPane().add(txtQuantidade, new org.netbeans.lib.awtextra.AbsoluteConstraints(380, 70, 90, -1));
+
+        btnAdicionar.setText("Adicionar");
+        btnAdicionar.addActionListener(this::btnAdicionarActionPerformed);
+        getContentPane().add(btnAdicionar, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 70, -1, -1));
+
+        table.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "Codigo", "Produto", "Qtd", "Preço", "Subtotal", "Remover"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        table.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tableMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(table);
+
+        getContentPane().add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 120, 590, 250));
+
+        lblTotal.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblTotal.setText("TOTAL:");
+        getContentPane().add(lblTotal, new org.netbeans.lib.awtextra.AbsoluteConstraints(430, 400, -1, -1));
+
+        lblValorTotal.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        lblValorTotal.setText("R$: 0,00");
+        getContentPane().add(lblValorTotal, new org.netbeans.lib.awtextra.AbsoluteConstraints(490, 400, 80, 20));
+
+        lblValorPago.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblValorPago.setText("Valor Pago R$:");
+        getContentPane().add(lblValorPago, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 460, -1, 30));
+
+        selectForma.addActionListener(this::selectFormaActionPerformed);
+        getContentPane().add(selectForma, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 420, 110, -1));
+
+        lblForma.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblForma.setText("Forma de Pagamento:");
+        getContentPane().add(lblForma, new org.netbeans.lib.awtextra.AbsoluteConstraints(30, 420, -1, 30));
+
+        txtValorPago.addActionListener(this::txtValorPagoActionPerformed);
+        getContentPane().add(txtValorPago, new org.netbeans.lib.awtextra.AbsoluteConstraints(160, 460, 90, -1));
+
+        lblTroco.setText("Troco:");
+        getContentPane().add(lblTroco, new org.netbeans.lib.awtextra.AbsoluteConstraints(310, 470, -1, -1));
+        getContentPane().add(lblValorTroco, new org.netbeans.lib.awtextra.AbsoluteConstraints(360, 470, 70, 20));
+
+        btnCancelar.setText("Cancelar");
+        btnCancelar.addActionListener(this::btnCancelarActionPerformed);
+        getContentPane().add(btnCancelar, new org.netbeans.lib.awtextra.AbsoluteConstraints(400, 520, -1, -1));
+
+        btnFinalizar.setText("Finalizar");
+        btnFinalizar.addActionListener(this::btnFinalizarActionPerformed);
+        getContentPane().add(btnFinalizar, new org.netbeans.lib.awtextra.AbsoluteConstraints(530, 520, -1, -1));
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void txtCodigoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCodigoActionPerformed
+        // TODO add your handling code here:
+        adicionarProduto();
+    }//GEN-LAST:event_txtCodigoActionPerformed
+
+    private void selectFormaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_selectFormaActionPerformed
+        // TODO add your handling code here:
+        atualizarPagamento();
+    }//GEN-LAST:event_selectFormaActionPerformed
+
+    private void txtValorPagoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtValorPagoActionPerformed
+        // TODO add your handling code here:
+        atualizarPagamento();
+    }//GEN-LAST:event_txtValorPagoActionPerformed
+
+    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
+        // TODO add your handling code here:
+        if (!venda.getItens().isEmpty()) {
+            int opcao = JOptionPane.showConfirmDialog(this,
+                    "Cancelar a venda e descartar os itens?", "Cancelar venda", JOptionPane.YES_NO_OPTION);
+            if (opcao != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+        dispose();
+    }//GEN-LAST:event_btnCancelarActionPerformed
+
+    private void tableMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableMouseClicked
+        int linha = table.rowAtPoint(evt.getPoint());
+        int coluna = table.columnAtPoint(evt.getPoint());
+        if (linha < 0 || coluna != 5) { // 5 = coluna REMOVER
+            return;
+        }
+        try {
+            controller.removerItem(venda, venda.getItens().get(linha));
+            atualizarTela();
+        } catch (NegocioException e) {
+            mostrarErro("Erro", e.getMessage());
+        }
+    }//GEN-LAST:event_tableMouseClicked
+
+    private void txtQuantidadeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtQuantidadeActionPerformed
+        // TODO add your handling code here:
+        adicionarProduto();
+    }//GEN-LAST:event_txtQuantidadeActionPerformed
+
+    private void btnFinalizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFinalizarActionPerformed
+        FormaPagamento forma = formaSelecionada();
+        BigDecimal valorPago = Moeda.converter(txtValorPago.getText());
+        if (forma != null && forma.isAceitaTroco() && valorPago == null) {
+            mostrarErro("Dados inválidos", "Digite o valor pago, por exemplo 20,00");
+            return;
+        }
+        try {
+            Venda finalizada = controller.finalizarVenda(venda, forma, valorPago);
+            JOptionPane.showMessageDialog(this,
+                    "Venda finalizada!\nTotal: " + Moeda.formatar(finalizada.getTotal())
+                    + "\nTroco: " + Moeda.formatar(finalizada.getPagamento().getTroco()),
+                    "Venda", JOptionPane.INFORMATION_MESSAGE);
+            iniciarNovaVenda();
+        } catch (NegocioException e) {
+            mostrarErro("Não foi possível finalizar", e.getMessage());
+        } catch (ErroDePersistenciaException e) {
+            mostrarErro("Erro ao salvar", e.getMessage());
+        }
+    }//GEN-LAST:event_btnFinalizarActionPerformed
+
+    private void btnAdicionarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAdicionarActionPerformed
+        // TODO add your handling code here:
+        adicionarProduto();
+    }//GEN-LAST:event_btnAdicionarActionPerformed
+
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAdicionar;
+    private javax.swing.JButton btnCancelar;
+    private javax.swing.JButton btnFinalizar;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblCodigo;
+    private javax.swing.JLabel lblForma;
+    private javax.swing.JLabel lblOperador;
+    private javax.swing.JLabel lblQuantidade;
+    private javax.swing.JLabel lblTitulo;
+    private javax.swing.JLabel lblTotal;
+    private javax.swing.JLabel lblTroco;
+    private javax.swing.JLabel lblValorPago;
+    private javax.swing.JLabel lblValorTotal;
+    private javax.swing.JLabel lblValorTroco;
+    private javax.swing.JComboBox<String> selectForma;
+    private javax.swing.JTable table;
+    private javax.swing.JTextField txtCodigo;
+    private javax.swing.JTextField txtQuantidade;
+    private javax.swing.JTextField txtValorPago;
+    // End of variables declaration//GEN-END:variables
+}

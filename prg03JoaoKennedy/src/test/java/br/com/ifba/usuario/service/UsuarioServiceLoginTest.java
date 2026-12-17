@@ -6,6 +6,7 @@ package br.com.ifba.usuario.service;
 
 
 import br.com.ifba.infrastructure.exception.NegocioException;
+import br.com.ifba.usuario.dao.FakePerfilDao;
 import br.com.ifba.usuario.dao.FakePessoaDao;
 import br.com.ifba.usuario.dao.FakeUsuarioDao;
 import br.com.ifba.usuario.entity.Pessoa;
@@ -22,7 +23,7 @@ public class UsuarioServiceLoginTest {
 
     @BeforeEach
     void setUp() {
-        service = new UsuarioService(new FakeUsuarioDao(), new FakePessoaDao());
+        service = new UsuarioService(new FakeUsuarioDao(), new FakePessoaDao(), new FakePerfilDao());
     }
 
     private Usuario usuario(String nome, String cpf, String login) {

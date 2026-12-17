@@ -28,19 +28,50 @@ public class UsuarioCadastrar extends javax.swing.JFrame {
     
     private final UsuarioIController controller;
     private UsuarioListar telaListar;
+    private Login telaLogin;
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(UsuarioCadastrar.class.getName());
     /**
      * Creates new form UsuarioCadastrar
      */
-    public UsuarioCadastrar(UsuarioIController controller) {
-        this(controller, null);
+    public UsuarioCadastrar(UsuarioIController controller, UsuarioListar telaListar) {
+        this(controller, telaListar, null);
     }
 
-    public UsuarioCadastrar(UsuarioIController controller, UsuarioListar telaListar) {
+    public UsuarioCadastrar(UsuarioIController controller, UsuarioListar telaListar, Login telaLogin) {
         initComponents();
         this.controller = controller;
         this.telaListar = telaListar;
+        this.telaLogin = telaLogin;
+        configurarFechamento();
+    }
+
+    // O "X" da janela nao pode encerrar o sistema: fecha so esta tela
+    // e, se veio do Login, volta para ele.
+    private void configurarFechamento() {
+        if (telaLogin == null) {
+            setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+            return;
+        }
+        setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                cancelar();
+            }
+        });
+    }
+
+    private void cancelar() {
+        dispose();
+        voltarParaLogin();
+    }
+
+    private void voltarParaLogin() {
+        if (telaLogin != null) {
+            telaLogin.limparCampos();
+            telaLogin.setVisible(true);
+        }
     }
     /**
      * This method is called from within the constructor to initialize the form.
@@ -193,10 +224,7 @@ public class UsuarioCadastrar extends javax.swing.JFrame {
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
         // TODO add your handling code here:
-        this.dispose();  
-        if (telaListar == null) {
-            new Login(controller).setVisible(true);
-        }
+        cancelar();
     }//GEN-LAST:event_btnCancelActionPerformed
 
     private void btnConfirmActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmActionPerformed
@@ -211,7 +239,7 @@ public class UsuarioCadastrar extends javax.swing.JFrame {
         fecharTela();
     }//GEN-LAST:event_btnConfirmActionPerformed
     private boolean senhasConferem() {
-        String senha = passSenhaCad.getText();
+        String senha = new String(passSenhaCad.getPassword());
         String confirmacao = new String(passSenhaCadConfi.getPassword());
         return Validar.senhasIguais(senha, confirmacao);
     }
@@ -221,7 +249,7 @@ public class UsuarioCadastrar extends javax.swing.JFrame {
         pessoa.setDataNascimento(txtDataNascCad.getText());
         pessoa.setTelefone(txtTelCad.getText());
         pessoa.setEmail(txtEmailCad.getText());
-        return new Usuario(pessoa, txtLoginCad.getText(), passSenhaCad.getText());
+        return new Usuario(pessoa, txtLoginCad.getText(), new String(passSenhaCad.getPassword()));
     }
     private boolean salvarComFeedback(Usuario usuario) {
         try {
@@ -242,9 +270,7 @@ public class UsuarioCadastrar extends javax.swing.JFrame {
             telaListar.recarregar();
         }
         dispose();
-        if (telaListar == null) {
-            new Login(controller).setVisible(true);
-        }
+        voltarParaLogin();
     }
     private void mostrarErro(String titulo, String mensagem) {
         JOptionPane.showMessageDialog(null, mensagem, titulo, JOptionPane.ERROR_MESSAGE);

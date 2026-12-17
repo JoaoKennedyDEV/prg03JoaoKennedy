@@ -4,16 +4,22 @@
  */
 package br.com.ifba.usuario.entity;
 
+import br.com.ifba.infrastructure.entity.PersistenceEntity;
+import jakarta.persistence.*;
 import lombok.*;
 
-/**
- *
- * @author kennedy
- */
 @Getter
 @Setter
+@NoArgsConstructor
 @AllArgsConstructor
-public class Perfil {
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
+@Entity
+@Table(name = "perfil")
+public class Perfil extends PersistenceEntity {
+
+    @EqualsAndHashCode.Include
+    @Column(unique = true, nullable = false)
     private String nome;
+
     private String descricao;
 }

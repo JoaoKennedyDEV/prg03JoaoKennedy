@@ -5,6 +5,7 @@
 package br.com.ifba.usuario.service;
 
 import br.com.ifba.infrastructure.exception.NegocioException;
+import br.com.ifba.usuario.dao.FakePerfilDao;
 import br.com.ifba.usuario.dao.FakePessoaDao;
 import br.com.ifba.usuario.dao.FakeUsuarioDao;
 import br.com.ifba.usuario.entity.Pessoa;
@@ -24,7 +25,7 @@ public class UsuarioServiceTest {
     @BeforeEach
     void setUp() {
         pessoaDao = new FakePessoaDao();
-        service = new UsuarioService(new FakeUsuarioDao(), pessoaDao);
+        service = new UsuarioService(new FakeUsuarioDao(), pessoaDao, new FakePerfilDao());
     }
 
     // monta um usuário que passa em todas as regras
